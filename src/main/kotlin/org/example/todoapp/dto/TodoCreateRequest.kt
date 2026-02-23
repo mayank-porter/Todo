@@ -1,6 +1,7 @@
 package org.example.todoapp.dto
 
 import org.example.todoapp.entity.Priority
+import org.example.todoapp.entity.TodoStatus
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
 
@@ -15,6 +16,6 @@ data class TodoCreateRequest(
 
     val priority: Priority = Priority.MEDIUM,
 
-    val completed: Boolean = false
+    val status: TodoStatus = TodoStatus.PENDING
 )
 

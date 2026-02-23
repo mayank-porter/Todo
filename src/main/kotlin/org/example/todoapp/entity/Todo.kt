@@ -9,7 +9,12 @@ import org.hibernate.annotations.UpdateTimestamp
 import java.time.LocalDateTime
 
 @Entity
-@Table(name = "todos")
+@Table(
+    name = "todos",
+    uniqueConstraints = [
+        UniqueConstraint(columnNames = ["user_id", "title"])
+    ]
+)
 @Cacheable
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "org.example.todoapp.entity.Todo")
 data class Todo(
@@ -24,24 +29,16 @@ data class Todo(
     @Column(length = 1000)
     var description: String? = null,
 
-    @Column(nullable = false)
-    var completed: Boolean = false,
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    var status: TodoStatus = TodoStatus.PENDING,
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     var priority: Priority = Priority.MEDIUM,
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(
-        name = "user_id",
-        nullable = false,
-        foreignKey = ForeignKey(
-            name = "fk_todo_user",
-            foreignKeyDefinition = "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE"
-        )
-    )
-    @JsonIgnore
-    var user: User? = null,
+    @Column(name = "user_id", nullable = false)
+    var userId: Long,
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
@@ -58,3 +55,7 @@ enum class Priority {
     HIGH
 }
 
+enum class TodoStatus {
+    PENDING,
+    COMPLETED
+}

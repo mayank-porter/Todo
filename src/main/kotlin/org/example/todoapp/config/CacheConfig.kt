@@ -18,16 +18,8 @@ class CacheConfig {
                 method: Method,
                 vararg params: Any?
             ): Any {
-                val sb = StringBuilder()
-                sb.append(target.javaClass.simpleName)
-                    .append("_")
-                    .append(method.name)
-
-                params.forEach { param ->
-                    sb.append("_").append(param)
-                }
-
-                return sb.toString()
+                val paramsString = params.joinToString("_", prefix = "_") { it.toString() }
+                return "${target.javaClass.simpleName}_${method.name}$paramsString"
             }
         }
     }

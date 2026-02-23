@@ -7,9 +7,9 @@ import org.springframework.stereotype.Repository
 @Repository
 interface UserRepository : JpaRepository<User, Long> {
 
-    // Check if username exists
-    fun existsByUsername(username: String): Boolean
+    // Find user by email (for authentication)
+    fun findByEmail(email: String): User?
 
-    // Check if email exists
+    // Check if email exists (for registration validation)
     fun existsByEmail(email: String): Boolean
 }

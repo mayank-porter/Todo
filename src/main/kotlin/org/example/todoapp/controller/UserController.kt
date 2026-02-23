@@ -1,35 +1,48 @@
 package org.example.todoapp.controller
 
-import org.example.todoapp.dto.UserCreateRequest
 import org.example.todoapp.dto.UserResponse
+import org.example.todoapp.dto.UserUpdateRequest
 import org.example.todoapp.service.UserService
 import jakarta.validation.Valid
-import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.*
 
 @RestController
-@RequestMapping("/users")
+@RequestMapping("/user")
 class UserController(
     private val userService: UserService
 ) {
 
-    @PostMapping
-    fun createUser(@Valid @RequestBody request: UserCreateRequest): ResponseEntity<UserResponse> {
-        val user = userService.createUser(request)
-        return ResponseEntity.status(HttpStatus.CREATED).body(user)
+    // Get current user's profile
+    @GetMapping("/me")
+    fun getCurrentUser(authentication: Authentication): ResponseEntity<UserResponse> {
+        val userId = getUserIdFromAuth(authentication)
+        val user = userService.getUserById(userId)
+        return ResponseEntity.ok(user)
     }
 
-    @GetMapping
-    fun getAllUsers(): ResponseEntity<List<UserResponse>> {
-        val users = userService.getAllUsers()
-        return ResponseEntity.ok(users)
+    // Update current user's profile
+    @PutMapping("/me")
+    fun updateCurrentUser(
+        authentication: Authentication,
+        @Valid @RequestBody request: UserUpdateRequest
+    ): ResponseEntity<UserResponse> {
+        val userId = getUserIdFromAuth(authentication)
+        val updatedUser = userService.updateUser(userId, request)
+        return ResponseEntity.ok(updatedUser)
     }
 
-    @DeleteMapping("/{id}")
-    fun deleteUser(@PathVariable id: Long): ResponseEntity<Void> {
-        userService.deleteUser(id)
+    // Delete current user's account
+    @DeleteMapping("/me")
+    fun deleteCurrentUser(authentication: Authentication): ResponseEntity<Void> {
+        val userId = getUserIdFromAuth(authentication)
+        userService.deleteUser(userId)
         return ResponseEntity.noContent().build()
     }
-}
 
+    // Helper function to extract userId from authentication
+    private fun getUserIdFromAuth(authentication: Authentication): Long {
+        return authentication.principal as Long
+    }
+}

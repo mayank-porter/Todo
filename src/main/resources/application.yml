@@ -48,6 +48,11 @@ spring:
       time-to-live: 600000
       cache-null-values: false
 
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:mySecretKeyForJWTTokenGenerationThatIsAtLeast256BitsLongForHS256Algorithm}
+  expiration: ${JWT_EXPIRATION:86400000} # 24 hours in milliseconds
+
 server:
   port: ${APP_PORT:8080}
   servlet:

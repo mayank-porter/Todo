@@ -8,103 +8,115 @@ import org.example.todoapp.service.TodoService
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.*
 
 @RestController
-@RequestMapping("/users/{userId}/todos")
+@RequestMapping("/todos")
 class TodoController(
     private val todoService: TodoService
 ) {
 
-    @PostMapping
+    @PostMapping("/create")
     fun createTodo(
-        @PathVariable userId: Long,
+        authentication: Authentication,
         @Valid @RequestBody request: TodoCreateRequest
     ): ResponseEntity<TodoResponse> {
-        val todos = todoService.createTodo(userId, request)
-        val newTodo = todos.first() // Newly created todo is first in the list
+        val userId = getUserIdFromAuth(authentication)
+        val newTodo = todoService.createTodo(userId, request)
         return ResponseEntity.status(HttpStatus.CREATED).body(newTodo)
     }
 
     @GetMapping("/{todoId}")
     fun getTodoById(
-        @PathVariable userId: Long,
+        authentication: Authentication,
         @PathVariable todoId: Long
     ): ResponseEntity<TodoResponse> {
+        val userId = getUserIdFromAuth(authentication)
         val todo = todoService.getTodoById(userId, todoId)
         return ResponseEntity.ok(todo)
     }
 
     @GetMapping
     fun getAllTodosByUser(
-        @PathVariable userId: Long
+        authentication: Authentication
     ): ResponseEntity<List<TodoResponse>> {
+        val userId = getUserIdFromAuth(authentication)
         val todos = todoService.getAllTodosByUser(userId)
         return ResponseEntity.ok(todos)
     }
 
     @GetMapping("/pending")
     fun getPendingTodos(
-        @PathVariable userId: Long
+        authentication: Authentication
     ): ResponseEntity<List<TodoResponse>> {
+        val userId = getUserIdFromAuth(authentication)
         val todos = todoService.getPendingTodosByUser(userId)
         return ResponseEntity.ok(todos)
     }
 
     @GetMapping("/completed")
     fun getCompletedTodos(
-        @PathVariable userId: Long
+        authentication: Authentication
     ): ResponseEntity<List<TodoResponse>> {
+        val userId = getUserIdFromAuth(authentication)
         val todos = todoService.getCompletedTodosByUser(userId)
         return ResponseEntity.ok(todos)
     }
 
     @GetMapping("/priority/{priority}")
     fun getTodosByPriority(
-        @PathVariable userId: Long,
+        authentication: Authentication,
         @PathVariable priority: Priority
     ): ResponseEntity<List<TodoResponse>> {
+        val userId = getUserIdFromAuth(authentication)
         val todos = todoService.getTodosByUserAndPriority(userId, priority)
         return ResponseEntity.ok(todos)
     }
 
     @GetMapping("/search")
     fun searchTodosByTitle(
-        @PathVariable userId: Long,
+        authentication: Authentication,
         @RequestParam title: String
     ): ResponseEntity<List<TodoResponse>> {
+        val userId = getUserIdFromAuth(authentication)
         val todos = todoService.searchTodosByTitle(userId, title)
         return ResponseEntity.ok(todos)
     }
 
     @PutMapping("/{todoId}")
     fun updateTodo(
-        @PathVariable userId: Long,
+        authentication: Authentication,
         @PathVariable todoId: Long,
         @Valid @RequestBody request: TodoUpdateRequest
     ): ResponseEntity<TodoResponse> {
-        val todos = todoService.updateTodo(userId, todoId, request)
-        val updatedTodo = todos.find { it.id == todoId }!!
+        val userId = getUserIdFromAuth(authentication)
+        val updatedTodo = todoService.updateTodo(userId, todoId, request)
         return ResponseEntity.ok(updatedTodo)
     }
 
     @PatchMapping("/{todoId}/complete")
     fun markTodoAsComplete(
-        @PathVariable userId: Long,
+        authentication: Authentication,
         @PathVariable todoId: Long
     ): ResponseEntity<TodoResponse> {
-        val todos = todoService.markTodoAsComplete(userId, todoId)
-        val completedTodo = todos.find { it.id == todoId }!!
+        val userId = getUserIdFromAuth(authentication)
+        val completedTodo = todoService.markTodoAsComplete(userId, todoId)
         return ResponseEntity.ok(completedTodo)
     }
 
     @DeleteMapping("/{todoId}")
     fun deleteTodo(
-        @PathVariable userId: Long,
+        authentication: Authentication,
         @PathVariable todoId: Long
     ): ResponseEntity<Void> {
+        val userId = getUserIdFromAuth(authentication)
         todoService.deleteTodo(userId, todoId)
         return ResponseEntity.noContent().build()
     }
-}
 
+    // Helper function to extract userId from authentication
+    private fun getUserIdFromAuth(authentication: Authentication): Long {
+        return authentication.principal as Long
+    }
+}

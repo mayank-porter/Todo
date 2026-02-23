@@ -11,7 +11,6 @@ import java.time.LocalDateTime
 @Table(
     name = "users",
     uniqueConstraints = [
-        UniqueConstraint(columnNames = ["username"]),
         UniqueConstraint(columnNames = ["email"])
     ]
 )
@@ -23,7 +22,7 @@ data class User(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,
 
-    @Column(nullable = false, unique = true, length = 50)
+    @Column(nullable = false, length = 50)
     var username: String,
 
     @Column(nullable = false, unique = true, length = 100)
@@ -38,9 +37,5 @@ data class User(
 
     @UpdateTimestamp
     @Column(nullable = false)
-    var updatedAt: LocalDateTime? = null,
-
-    @OneToMany(mappedBy = "user", cascade = [CascadeType.ALL], orphanRemoval = true)
-    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "org.example.todoapp.entity.User.todos")
-    val todos: MutableList<Todo> = mutableListOf()
+    var updatedAt: LocalDateTime? = null
 )
