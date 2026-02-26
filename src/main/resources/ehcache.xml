@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns="http://www.ehcache.org/v3"
+        xsi:schemaLocation="http://www.ehcache.org/v3 http://www.ehcache.org/schema/ehcache-core-3.10.xsd">
+
+    <!--
+        HIBERNATE L2 CACHE CONFIGURATION (EhCache)
+        This cache sits between application and database
+        Caches entity objects (User, Todo) across all transactions
+    -->
+
+    <!-- Default cache configuration -->
+    <cache-template name="default">
+        <expiry>
+            <ttl unit="minutes">30</ttl>
+        </expiry>
+        <heap unit="entries">1000</heap>
+    </cache-template>
+
+    <!--
+        USER ENTITY CACHE
+        - Stores User entities
+        - 30 minute TTL (users rarely change)
+        - Max 500 users in memory
+        - Used by: getUserById, getUserByUsername, getUserByEmail
+    -->
+    <cache alias="org.example.todoapp.entity.User" uses-template="default">
+        <expiry>
+            <ttl unit="minutes">30</ttl>
+        </expiry>
+        <heap unit="entries">500</heap>
+    </cache>
+
+    <!--
+        TODO ENTITY CACHE
+        - Stores Todo entities
+        - Used by: getAllTodosByUser, getTodosByPriority, etc.
+    -->
+    <cache alias="org.example.todoapp.entity.Todo" uses-template="default">
+        <expiry>
+            <ttl unit="minutes">10</ttl>
+        </expiry>
+        <heap unit="entries">2000</heap>
+    </cache>
+
+    <!--
+        USER -> TODOS RELATIONSHIP CACHE
+        - Caches the collection of todos for each user
+    -->
+    <cache alias="org.example.todoapp.entity.User.todos" uses-template="default">
+        <expiry>
+            <ttl unit="minutes">5</ttl>
+        </expiry>
+        <heap unit="entries">500</heap>
+    </cache>
+
+</config>
